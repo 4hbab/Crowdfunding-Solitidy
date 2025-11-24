@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CrowdChain - Decentralized Crowdfunding</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation Header -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="nav-brand">
+                    <span class="logo-icon">⛓</span>
+                    <span class="logo-text">CrowdChain</span>
+                </div>
+                <div class="nav-actions">
+                    <button id="connect-wallet-btn" class="btn btn-primary">
+                        <span class="btn-icon">👛</span>
+                        <span class="btn-text">Connect Wallet</span>
+                    </button>
+                    <div id="wallet-info" class="wallet-info" style="display: none;">
+                        <span class="wallet-address" id="wallet-address"></span>
+                        <button id="disconnect-btn" class="btn btn-ghost btn-sm">Disconnect</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1 class="hero-title">
+                    Fund the Future with
+                    <span class="gradient-text">Blockchain</span>
+                </h1>
+                <p class="hero-subtitle">
+                    A transparent, decentralized crowdfunding platform powered by Ethereum smart contracts
+                </p>
+                <div class="hero-actions">
+                    <button id="create-campaign-btn" class="btn btn-primary btn-lg">
+                        <span class="btn-icon">✨</span>
+                        Create Campaign
+                    </button>
+                    <button id="browse-campaigns-btn" class="btn btn-secondary btn-lg">
+                        <span class="btn-icon">🔍</span>
+                        Browse Campaigns
+                    </button>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-campaigns">0</div>
+                        <div class="stat-label">Total Campaigns</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="active-campaigns">0</div>
+                        <div class="stat-label">Active Campaigns</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="total-funded">0 ETH</div>
+                        <div class="stat-label">Total Funded</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Campaigns Section -->
+    <section class="campaigns-section">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Active Campaigns</h2>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="active">Active</button>
+                    <button class="filter-btn" data-filter="successful">Successful</button>
+                    <button class="filter-btn" data-filter="ended">Ended</button>
+                </div>
+            </div>
+            <div id="campaigns-grid" class="campaigns-grid">
+                <!-- Campaigns will be dynamically inserted here -->
+            </div>
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <div class="empty-icon">📦</div>
+                <h3>No campaigns yet</h3>
+                <p>Be the first to create a campaign!</p>
+                <button class="btn btn-primary" onclick="openCreateCampaignModal()">
+                    Create Campaign
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Create Campaign Modal -->
+    <div id="create-campaign-modal" class="modal">
+        <div class="modal-overlay" onclick="closeCreateCampaignModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create New Campaign</h2>
+                <button class="modal-close" onclick="closeCreateCampaignModal()">×</button>
+            </div>
+            <form id="create-campaign-form" class="modal-body">
+                <div class="form-group">
+                    <label for="campaign-title">Campaign Title *</label>
+                    <input type="text" id="campaign-title" class="form-input" placeholder="e.g., Build a Gaming App" required>
+                </div>
+                <div class="form-group">
+                    <label for="campaign-description">Description *</label>
+                    <textarea id="campaign-description" class="form-textarea" rows="4" placeholder="Describe your project in detail..." required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="campaign-goal">Funding Goal (ETH) *</label>
+                        <input type="number" id="campaign-goal" class="form-input" placeholder="1.0" step="0.01" min="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="campaign-duration">Duration (Days) *</label>
+                        <input type="number" id="campaign-duration" class="form-input" placeholder="30" min="1" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-ghost" onclick="closeCreateCampaignModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="btn-icon">🚀</span>
+                        Launch Campaign
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Campaign Detail Modal -->
+    <div id="campaign-detail-modal" class="modal">
+        <div class="modal-overlay" onclick="closeCampaignDetailModal()"></div>
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2 id="detail-title"></h2>
+                <button class="modal-close" onclick="closeCampaignDetailModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="campaign-detail">
+                    <div class="detail-badges">
+                        <span id="detail-status-badge" class="badge"></span>
+                    </div>
+                    
+                    <div class="detail-description">
+                        <h3>About this campaign</h3>
+                        <p id="detail-description"></p>
+                    </div>
+
+                    <div class="detail-stats">
+                        <div class="stat-card">
+                            <div class="stat-card-label">Raised</div>
+                            <div class="stat-card-value" id="detail-raised">0 ETH</div>
+                            <div class="stat-card-sub">of <span id="detail-goal">0 ETH</span> goal</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Contributors</div>
+                            <div class="stat-card-value" id="detail-contributors">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card-label">Time Remaining</div>
+                            <div class="stat-card-value" id="detail-time"></div>
+                            <div class="stat-card-sub" id="detail-deadline"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-section">
+                        <div class="progress-info">
+                            <span class="progress-percentage" id="detail-progress-text">0%</span>
+                            <span class="progress-label">funded</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="detail-progress-fill" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="detail-creator">
+                        <div class="creator-info">
+                            <span class="creator-label">Created by</span>
+                            <span class="creator-address" id="detail-creator"></span>
+                        </div>
+                        <div class="user-contribution" id="user-contribution-info" style="display: none;">
+                            <span class="contribution-label">Your contribution:</span>
+                            <span class="contribution-amount" id="user-contribution-amount">0 ETH</span>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="detail-actions">
+                        <!-- Contribute Button (for active campaigns) -->
+                        <div id="contribute-section" style="display: none;">
+                            <div class="contribute-form">
+                                <input type="number" id="contribute-amount" class="form-input" placeholder="Amount in ETH" step="0.01" min="0.01">
+                                <button id="contribute-btn" class="btn btn-primary btn-lg">
+                                    <span class="btn-icon">💰</span>
+                                    Contribute
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Withdraw Button (for creators of successful campaigns) -->
+                        <button id="withdraw-btn" class="btn btn-success btn-lg" style="display: none;">
+                            <span class="btn-icon">💵</span>
+                            Withdraw Funds
+                        </button>
+
+                        <!-- Refund Button (for contributors of failed campaigns) -->
+                        <button id="refund-btn" class="btn btn-warning btn-lg" style="display: none;">
+                            <span class="btn-icon">↩</span>
+                            Request Refund
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="ethers.min.js" type="text/javascript"></script>
+    <script>
+        // Wait for ethers to load before loading other scripts
+        window.addEventListener('load', function() {
+            if (typeof ethers === 'undefined') {
+                document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;flex-direction:column;background:#0a0a0f;color:white;font-family:sans-serif;"><h1>❌ Error Loading ethers.js</h1><p>The ethers.js library failed to load.</p><p>Please make sure ethers.min.js exists in the frontend folder.</p><button onclick="location.reload()" style="margin-top:20px;padding:10px 20px;background:#8b5cf6;color:white;border:none;border-radius:8px;cursor:pointer;">Retry</button></div>';
+            }
+        });
+    </script>
+    <script src="config.js" defer></script>
+    <script src="utils.js" defer></script>
+    <script src="contract.js" defer></script>
+    <script src="app.js" defer></script>
+</body>
+</html>
