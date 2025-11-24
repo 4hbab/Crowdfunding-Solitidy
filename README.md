@@ -263,10 +263,6 @@ REPORT_GAS=true npm test
 - **Loading States**: Clear feedback during transactions
 - **Campaign Filtering**: Active, Successful, Ended views
 
-## 📝 License
-
-MIT
-
 ## 🙋 Getting Help
 
 This project was built specifically for learning blockchain development. Every line of code is documented.
